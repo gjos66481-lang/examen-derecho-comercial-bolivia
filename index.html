@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Examen Derecho Comercial Boliviano</title>
+  <style>
+    body {
+      font-family: 'Georgia', serif;
+      background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+      margin: 0;
+ padding: 20px;
+      color: #333;
+      min-height: 100vh;
+    }
+    .container {
+      max-width: 900px;
+      margin: 40px auto;
+      background: rgba(255,255,255,0.97);
+      padding: 35px;
+      border-radius: 20px;
+      box-shadow: 0 15px 40px rgba(0,0,0,0.25);
+      border: 1px solid #ddd;
+    }
+    h1 { text-align: center; color: #1a2a6c; font-size: 2.3em; margin-bottom: 8px; }
+    .subtitle { text-align: center; color: #555; font-style: italic; font-size: 1.1em; margin-bottom: 30px; }
+    .card {
+      background: #f8f9fa;
+      padding: 28px;
+      border-radius: 16px;
+      margin: 25px 0;
+      border-left: 6px solid #1a2a6c;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+    }
+    .question {
+      font-size: 1.5em;
+      font-weight: bold;
+      color: #1a2a6c;
+      margin-bottom: 22px;
+      line-height: 1.4;
+    }
+    .options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 25px 0;
+    }
+    .option {
+      padding: 18px;
+      background: #e9ecef;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-size: 1.05em;
+      border: 2px solid transparent;
+    }
+    .option:hover {
+      background: #dee2e6;
+      transform: translateY(-3px);
+      box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+    }
+    .option.correct { background: #d4edda; border-color: #28a745; }
+    .option.incorrect { background: #f8d7da; border-color: #dc3545; }
+    button {
+      padding: 14px 32px;
+      background: #fd7e14;
+      color: white;
+      border: none;
+      border-radius: 50px;
+      font-size: 1.1em;
+      font-weight: 600;
+      cursor: pointer;
+      margin: 12px 6px;
+      transition: all 0.3s;
+    }
+    button:hover {
+      background: #e63946;
+      transform: scale(1.05);
+    }
+    #cronometro {
+      text-align: center;
+      font-size: 1.4em;
+      font-weight: bold;
+      color: #1a2a6c;
+      margin: 15px 0;
+      display: none;
+    }
+    .feedback, .revision {
+      margin-top: 25px;
+      padding: 22px;
+      background: #e8f5e8;
+      border-radius: 12px;
+      border-left: 6px solid #28a745;
+      font-size: 1.1em;
+      line-height: 1.7;
+      display: none;
+    }
+    .revision {
+      background: #f8f9fa;
+      border-left: 6px solid #1a2a6c;
+    }
+    .progreso {
+      width: 100%;
+      height: 10px;
+      background: #ddd;
+      border-radius: 5px;
+      margin: 10px 0;
+      overflow: hidden;
+    }
+    .progreso-bar {
+      height: 100%;
+      background: linear-gradient(to right, #28a745, #ffc107, #dc3545);
+      transition: width 0.3s;
+      width: 0%;
+    }
+    .flashcard {
+      margin: 35px 0;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      overflow: hidden;
+      cursor: default;
+      border: 1px solid #ddd;
+    }
+    .flashcard-header {
+      padding: 16px 24px;
+      font-weight: bold;
+      color: white;
+      cursor: pointer;
+      user-select: none;
+    }
+    .flashcard-header.correct { background: #28a745; }
+    .flashcard-header.incorrect { background: #dc3545; }
+    .flashcard-content {
+      padding: 0 24px 24px;
+      display: none;
+      background: #fff;
+    }
+    .flashcard-content.show { display: block; }
+    .btn-toggle-all {
+      display: block;
+      margin: 25px auto 15px;
+      background: #007bff;
+      padding: 10px 20px;
+      font-size: 1em;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .audio-btn {
+      margin-top: 12px;
+      background: #1a2a6c;
+      color: white;
+      font-size: 0.9em;
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Examen Derecho Comercial Boliviano</h1>
+    <p class="subtitle">20 preguntas · Revisión Completa · Audio · Progreso</p>
+
+    <div id="inicio" style="text-align:center; margin:40px 0;">
+      <p><strong>Modo Examen</strong> — 20 preguntas aleatorias</p>
+      <button id="btnIniciar" onclick="iniciarExamen()">¡Iniciar Examen!</button>
+    </div>
+
+    <p id="cronometro">Tiempo: 00:00</p>
+    <div id="juego" class="card" style="display:none;">
+      <div id="progresoContainer"></div>
+      <div class="question" id="preguntaTexto"></div>
+      <div class="options" id="opciones"></div>
+    </div>
+
+    <div id="feedback" class="feedback"></div>
+    <div id="revision" class="revision"></div>
+  </div>
+
+  <script>
+    // ====== 20 PREGUNTAS DE DERECHO COMERCIAL BOLIVIANO (del documento) ======
+    const preguntas = [
+      { pregunta: "¿Cuál es la función principal del Registro de Comercio en Bolivia?", opciones: ["Emitir licencias municipales.", "Aprobar la constitución de fundaciones.", "Otorgar patentes de funcionamiento.", "Publicitar actos y documentos mercantiles."], correcta: 3, explicacion: "El Registro de Comercio (Fundempresa) tiene como función esencial dar publicidad legal a los actos y documentos mercantiles.", errores: ["Las licencias municipales las emiten los gobiernos municipales.", "Las fundaciones se aprueban mediante trámite ante el Ministerio de Justicia.", "Las patentes las otorgan los municipios, no el Registro de Comercio."], articulo: "Código de Comercio" },
+      { pregunta: "Según el Código de Comercio, es comerciante quien…", opciones: ["Vende bienes en ferias ocasionales.", "Realiza actos de comercio de manera habitual.", "Solo trabaja como dependiente en una empresa.", "Tiene un negocio informal sin registro."], correcta: 1, explicacion: "Comerciante es quien realiza actos de comercio de manera habitual y pública.", errores: ["Actividad ocasional no convierte en comerciante.", "El dependiente no es comerciante; lo es su empleador.", "La informalidad no cumple elementos de habitualidad y publicidad."], articulo: "Art. 5 Código de Comercio" },
+      { pregunta: "¿Qué tipo de documento es un título valor?", opciones: ["Un documento que representa una obligación moral.", "Un documento administrativo interno.", "Un documento que incorpora un derecho patrimonial literal y autónomo.", "Un documento judicial."], correcta: 2, explicacion: "Los títulos valores incorporan derechos patrimoniales, son literales y autónomos (cheques, pagarés, letras).", errores: ["No tienen naturaleza moral sino jurídica.", "No es un documento administrativo.", "No proviene del órgano judicial."], articulo: "Títulos Valores" },
+      { pregunta: "En una Sociedad Anónima, la participación de los socios se representa mediante…", opciones: ["Partes sociales.", "Bonos estatales.", "Acciones.", "Certificados de depósito."], correcta: 2, explicacion: "En una S.A. el capital está dividido en acciones.", errores: ["Las partes sociales pertenecen a la S.R.L.", "Los bonos no representan participación societaria.", "Certificados de depósito son instrumentos bancarios."], articulo: "Sociedades Anónimas" },
+      { pregunta: "¿Cuál es el efecto jurídico del endoso en un pagaré?", opciones: ["Anula el título.", "Transfiere el derecho incorporado.", "Prohíbe el cobro.", "Convierte el documento en no negociable."], correcta: 1, explicacion: "El endoso transfiere la titularidad del derecho del título valor.", errores: ["El endoso no anula.", "Al contrario, habilita el cobro por el nuevo titular.", "Lo hace negociable, no lo contrario."], articulo: "Títulos Valores" },
+      { pregunta: "¿Qué órgano es el máximo poder de decisión en una S.R.L.?", opciones: ["El gerente general.", "La junta de socios.", "El consejo de vigilancia.", "El administrador externo."], correcta: 1, explicacion: "La junta de socios es el órgano supremo de la S.R.L.", errores: ["El gerente ejecuta, no decide.", "El consejo vigila, no es supremo.", "Un externo no decide en la sociedad."], articulo: "Sociedades de Responsabilidad Limitada" },
+      { pregunta: "¿Qué requisito es obligatorio para la constitución de una sociedad comercial?", opciones: ["Certificado de trabajo.", "Instrumento público o documento privado protocolizado.", "Autorización del Banco Central.", "Certificación policial."], correcta: 1, explicacion: "La sociedad debe constituirse mediante instrumento público o privado protocolizado.", errores: ["Ninguno de los otros es requisito obligatorio."], articulo: "Constitución de sociedades" },
+      { pregunta: "¿Cuál es la naturaleza jurídica del cheque?", opciones: ["Promesa unilateral de pago.", "Orden de pago inmediata contra un banco.", "Certificado de ahorro.", "Crédito hipotecario."], correcta: 1, explicacion: "El cheque es una orden de pago girada contra una cuenta bancaria.", errores: ["Eso es el pagaré.", "Son documentos distintos."], articulo: "Cheque - Título Valor" },
+      { pregunta: "En un contrato de franquicia, el franquiciado recibe…", opciones: ["Derecho de emitir cheques del franquiciante.", "Uso de marca y know-how comercial.", "Propiedad total de la empresa matriz.", "Certificados de acciones preferentes."], correcta: 1, explicacion: "La franquicia otorga uso de marca, métodos y asistencia técnica.", errores: ["No incluye autorización financiera.", "No adquiere propiedad de la matriz.", "No es una operación societaria."], articulo: "Contrato de Franquicia" },
+      { pregunta: "El protesto se utiliza para…", opciones: ["Registrar una empresa.", "Dejar constancia del incumplimiento de un título valor.", "Anular una deuda.", "Modificar un contrato de sociedad."], correcta: 1, explicacion: "El protesto constata falta de pago de un título.", errores: ["Nada que ver con las otras opciones."], articulo: "Protesto de títulos valores" },
+      { pregunta: "El contrato de suministro implica…", opciones: ["Una sola entrega de bienes.", "Entregas continuas o periódicas de bienes o servicios.", "Donación gratuita.", "Servicio sin remuneración."], correcta: 1, explicacion: "El suministro es continuo o periódico.", errores: ["Eso es compraventa.", "No son contratos mercantiles onerosos."], articulo: "Contrato de Suministro" },
+      { pregunta: "La contabilidad de un comerciante debe estar basada en…", opciones: ["Libros inventados.", "Normas contables y principios de contabilidad generalmente aceptados.", "Testimonios orales.", "Resoluciones municipales."], correcta: 1, explicacion: "El Código de Comercio exige contabilidad formal conforme reglas contables.", errores: ["Las otras no tienen relación."], articulo: "Obligaciones del comerciante" },
+      { pregunta: "En una S.A., ¿quién administra la sociedad?", opciones: ["El presidente del Estado.", "El gerente contratado por el Estado.", "El directorio.", "Los accionistas individualmente."], correcta: 2, explicacion: "El directorio administra la S.A.", errores: ["Los accionistas deciden en asamblea, no administran."], articulo: "Administración S.A." },
+      { pregunta: "La prenda comercial se constituye sobre…", opciones: ["Bienes inmuebles.", "Bienes muebles.", "Salarios.", "Derechos políticos."], correcta: 1, explicacion: "La prenda recae sobre bienes muebles.", errores: ["Los inmuebles se hipotecan."], articulo: "Prenda comercial" },
+      { pregunta: "¿Cuál es un acto de comercio según la normativa boliviana?", opciones: ["Compra de alimentos para el hogar.", "Compra de mercadería para revender.", "Donación familiar.", "Compra de una casa para vivir."], correcta: 1, explicacion: "La compra con ánimo de lucro es acto de comercio.", errores: ["Las otras son actos civiles."], articulo: "Actos de comercio" },
+      { pregunta: "El factoring consiste en…", opciones: ["Vender bienes inmuebles.", "Transferir cuentas por cobrar a un tercero.", "Emitir acciones al público.", "Crear una filial nueva."], correcta: 1, explicacion: "El factoring transfiere las cuentas por cobrar a una empresa factor.", errores: ["Las otras no corresponden."], articulo: "Contrato de Factoring" },
+      { pregunta: "La quiebra implica…", opciones: ["El cierre voluntario de una empresa.", "La incapacidad de pagar obligaciones exigibles.", "La unión de dos empresas.", "La venta de maquinaria."], correcta: 1, explicacion: "La quiebra es insolvencia patrimonial.", errores: ["Puede cerrar sin estar en quiebra."], articulo: "Quiebra" },
+      { pregunta: "El capital social representa…", opciones: ["Deudas de la empresa.", "Aportes de los socios.", "Sanciones estatales.", "Gastos de operación."], correcta: 1, explicacion: "El capital social es el aporte económico de los socios.", errores: ["Las otras no son capital."], articulo: "Capital social" },
+      { pregunta: "La responsabilidad de los socios en una S.R.L.…", opciones: ["Es ilimitada y solidaria.", "Es proporcional a sus aportes.", "No existe.", "Es igual que la de un funcionario público."], correcta: 1, explicacion: "S.R.L. = responsabilidad limitada al aporte.", errores: ["Eso ocurre en sociedades colectivas.", "Falso."], articulo: "S.R.L." },
+      { pregunta: "El contrato de agencia implica que el agente…", opciones: ["Compra bienes para sí.", "Promueve negocios por cuenta de otro.", "Se convierte en socio de la empresa.", "Administra bancos."], correcta: 1, explicacion: "El agente promueve negocios del representado.", errores: ["Las otras no tienen relación con la figura."], articulo: "Contrato de Agencia" }
+    ];
+
+    let aciertos = 0;
+    let totalPreguntas = 0;
+    const totalPreguntasMax = 20;
+    let timer;
+    let segundos = 0;
+    let respuestasUsuario = [];
+    let preguntasMezcladas = [];
+
+    const preguntaTexto = document.getElementById('preguntaTexto');
+    const opcionesDiv = document.getElementById('opciones');
+    const feedback = document.getElementById('feedback');
+    const revision = document.getElementById('revision');
+    const juego = document.getElementById('juego');
+    const inicio = document.getElementById('inicio');
+    const cronometro = document.getElementById('cronometro');
+    const progresoContainer = document.getElementById('progresoContainer');
+
+    function iniciarExamen() {
+      aciertos = 0; totalPreguntas = 0; segundos = 0; respuestasUsuario = [];
+      inicio.style.display = 'none';
+      juego.style.display = 'block';
+      cronometro.style.display = 'block';
+      preguntasMezcladas = [...preguntas].sort(() => Math.random() - 0.5);
+      cargarPregunta();
+      timer = setInterval(actualizarCronometro, 1000);
+    }
+
+    function actualizarCronometro() {
+      segundos++;
+      const min = String(Math.floor(segundos / 60)).padStart(2, '0');
+      const seg = String(segundos % 60).padStart(2, '0');
+      cronometro.textContent = `Tiempo: ${min}:${seg}`;
+    }
+
+    function cargarPregunta() {
+      if (totalPreguntas >= totalPreguntasMax) {
+        clearInterval(timer);
+        mostrarResultadoFinal();
+        return;
+      }
+      progresoContainer.innerHTML = `
+        <div class="progreso">
+          <div class="progreso-bar" style="width: ${((totalPreguntas + 1) / totalPreguntasMax) * 100}%"></div>
+        </div>
+        <p style="text-align:center; margin:5px 0; font-weight:bold;">Pregunta ${totalPreguntas + 1} de 20</p>
+      `;
+      const preguntaActual = preguntasMezcladas[totalPreguntas];
+      preguntaTexto.innerHTML = `<strong>${totalPreguntas + 1}.</strong> ${preguntaActual.pregunta}`;
+      opcionesDiv.innerHTML = '';
+      preguntaActual.opciones.forEach((op, i) => {
+        const btn = document.createElement('div');
+        btn.className = 'option';
+        btn.innerHTML = `<strong>${String.fromCharCode(65 + i)})</strong> ${op}`;
+        btn.onclick = () => seleccionarRespuesta(i, btn, preguntaActual);
+        opcionesDiv.appendChild(btn);
+      });
+    }
+
+    function seleccionarRespuesta(index, elemento, preguntaActual) {
+      const idxOriginal = preguntas.indexOf(preguntaActual);
+      respuestasUsuario.push({ usuario: index, correcta: preguntaActual.correcta, preguntaIndex: idxOriginal });
+      if (index === preguntaActual.correcta) aciertos++;
+      elemento.classList.add(index === preguntaActual.correcta ? 'correct' : 'incorrect');
+      document.querySelectorAll('.option').forEach(b => b.style.pointerEvents = 'none');
+      totalPreguntas++;
+      setTimeout(cargarPregunta, 1500);
+    }
+
+    function mostrarResultadoFinal() {
+      juego.style.display = 'none';
+      const nota = (aciertos / 20 * 100).toFixed(1);
+      const minutos = Math.floor(segundos / 60);
+      const segRestantes = segundos % 60;
+      feedback.innerHTML = `
+        <h2>¡Examen Terminado!</h2>
+        <p><strong>Aciertos:</strong> <span class="correcto">${aciertos}/20</span></p>
+        <p><strong>Nota:</strong> <span class="correcto">${nota}/100</span></p>
+        <p><strong>Tiempo total:</strong> ${minutos} min ${segRestantes} seg</p>
+        <button onclick="mostrarRevision()" style="background:#1a2a6c;">Ver Revisión Completa</button>
+        <button onclick="location.reload()" style="background:#28a745;">Volver a Intentar</button>
+      `;
+      feedback.style.display = 'block';
+    }
+
+    function mostrarRevision() {
+      feedback.style.display = 'none';
+      let html = `<h2>Revisión Completa del Examen</h2>
+                  <p>Haz clic en cada pregunta para ver la explicación. Usa el botón para expandir todo.</p>
+                  <button class="btn-toggle-all" onclick="toggleAll()">Mostrar/Ocultar Todas</button><hr>`;
+      respuestasUsuario.forEach((resp, idx) => {
+        const pregunta = preguntas[resp.preguntaIndex];
+        const letraUsuario = String.fromCharCode(65 + resp.usuario);
+        const letraCorrecta = String.fromCharCode(65 + pregunta.correcta);
+        const esCorrecta = resp.usuario === pregunta.correcta;
+        const explicacionSegura = pregunta.explicacion.replace(/'/g, "\\'");
+        html += `
+          <div class="flashcard" onclick="this.querySelector('.flashcard-content').classList.toggle('show')">
+            <div class="flashcard-header ${esCorrecta ? 'correct' : 'incorrect'}">
+              ${idx + 1}. ${esCorrecta ? 'Correcta' : 'Incorrecta'} — Tu respuesta: ${letraUsuario})
+            </div>
+            <div class="flashcard-content">
+              <p><strong>Respuesta correcta:</strong> <span class="correcto">${letraCorrecta}) ${pregunta.opciones[pregunta.correcta]}</span></p>
+              <p><em>${pregunta.articulo || 'Código de Comercio'}</em></p>
+              <p><strong>¿Por qué es correcta?</strong> ${pregunta.explicacion}</p>
+              <p><strong>Errores comunes:</strong></p>
+              <ul>${pregunta.errores.map(err => `<li>${err}</li>`).join('')}</ul>
+              <button class="audio-btn" onclick="event.stopPropagation(); hablar('${explicacionSegura}')">Escuchar Explicación</button>
+            </div>
+          </div>
+        `;
+      });
+      html += `<button onclick="location.reload()" style="background:#28a745; margin-top:20px;">Volver a Intentar</button>`;
+      revision.innerHTML = html;
+      revision.style.display = 'block';
+    }
+
+    function toggleAll() {
+      document.querySelectorAll('.flashcard-content').forEach(c => c.classList.toggle('show'));
+    }
+
+    function hablar(texto) {
+      const utterance = new SpeechSynthesisUtterance(texto);
+      utterance.lang = 'es-ES';
+      utterance.rate = 0.9;
+      speechSynthesis.speak(utterance);
+    }
+  </script>
+</body>
+</html>
